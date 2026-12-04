@@ -14,7 +14,7 @@ import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 
 const root = join(import.meta.dirname, '..', '..');
 // Today, Today with the "what is coming" sheet open, the study sets page, Settings.
-const VIEWS = ['#/today', '#/coming', '#/learn', '#/settings'];
+const VIEWS = ['#/today', '#/review', '#/coming', '#/learn', '#/settings'];
 const VIEWPORTS = [
   { name: 'phone', width: 390, height: 844 },
   { name: 'desktop', width: 1280, height: 800 },
@@ -193,13 +193,13 @@ it('never says "missed", on Today, the study sets page or Settings', async () =>
   await page.close();
 });
 
-it('has two destinations, and old links still land on Today', async () => {
+it('has Review, Today and Settings, and old links still land on Today', async () => {
   // One nav list serves the top bar and the phone's bottom bar, so both sizes are checked.
   for (const viewport of VIEWPORTS) {
     const page = await browser.newPage({ viewport });
     await enterDemo(page);
     const labels = await page.locator('.mainnav a').allTextContents();
-    expect(labels.map((l) => l.trim()), viewport.name).toEqual(['Today', 'Settings']);
+    expect(labels.map((l) => l.trim()), viewport.name).toEqual(['Review', 'Today', 'Settings']);
     for (const old of ['#/on-this-day', '#/preview', '#/heatmap']) {
       await go(page, old);
       await page.getByRole('heading', { name: 'Today', level: 1 }).waitFor();
@@ -212,7 +212,7 @@ it('has two destinations, and old links still land on Today', async () => {
 it('fits the bottom bar on a phone', async () => {
   const page = await browser.newPage({ viewport: VIEWPORTS[0]! });
   await enterDemo(page);
-  for (const name of ['Today', 'Settings']) {
+  for (const name of ['Review', 'Today', 'Settings']) {
     const box = await page.locator('.mainnav a', { hasText: name }).boundingBox();
     expect(box, name).not.toBeNull();
     expect(box!.x).toBeGreaterThanOrEqual(0);
@@ -221,6 +221,44 @@ it('fits the bottom bar on a phone', async () => {
     expect(box!.height).toBeGreaterThanOrEqual(44);
   }
   await page.close();
+});
+
+it('walks the daily review: answer, undo, finish the deck, and keep its place when you leave and come back', async () => {
+  const page = await browser.newPage({ viewport: VIEWPORTS[0]! });
+  const problems = await watch(page);
+  await enterDemo(page);
+  await go(page, '#/review');
+  const dots = page.locator('.review-dots li');
+  await page.locator('.review-text').waitFor();
+  const total = await dots.count();
+  expect(total).toBe(5);
+
+  // The card changes on tap, and undo brings the same one back.
+  const first = await page.locator('.review-text').innerText();
+  await page.getByRole('button', { name: /Next week/ }).click();
+  await page.waitForFunction((was) => document.querySelector('.review-text')?.textContent !== was, first);
+  await page.getByRole('button', { name: 'undo', exact: true }).click();
+  expect(await page.locator('.review-text').innerText()).toBe(first);
+
+  // Leaving and coming back keeps the answers given today (the demo lives in memory, so a reload would not).
+  await page.getByRole('button', { name: /Next month/ }).click();
+  await page.locator('.review-text').waitFor();
+  await go(page, '#/today');
+  await page.locator('.lead').waitFor();
+  await go(page, '#/review');
+  await page.locator('.review-text').waitFor();
+  expect(await page.locator('.review-dots li.done').count()).toBeGreaterThanOrEqual(1);
+
+  // Keyboard answers finish the deck and show a calm end screen, with no count on it.
+  for (let i = 0; i < total; i += 1) {
+    if ((await page.locator('.review-done').count()) > 0) break;
+    await page.keyboard.press('2');
+    await page.waitForTimeout(80);
+  }
+  await page.locator('.review-done').waitFor();
+  expect(await page.locator('.review-done').innerText()).not.toMatch(/\d/);
+  await page.close();
+  expect(problems).toEqual([]);
 });
 
 // The two measures of success from docs/design-redesign-plan.md that a
