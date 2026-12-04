@@ -47,6 +47,12 @@ const PATHS: Record<string, JSX.Element> = {
   ),
   // Three sliders. The old gear had rays like Today's sun, and with only
   // two items in the nav the pair read as the same icon twice.
+  review: (
+    <>
+      <rect x="2" y="2.4" width="12" height="11.2" rx="1.6" />
+      <path d="M5 6.2h6M5 9.4h4" />
+    </>
+  ),
   settings: (
     <>
       <path d="M1.8 4h5.4M10.8 4h3.4M1.8 8h1.6M7 8h7.2M1.8 12h7.4M12.8 12h1.4" />

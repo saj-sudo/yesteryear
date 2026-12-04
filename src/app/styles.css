@@ -1875,3 +1875,193 @@ body:has(.landing) {
   font-family: inherit;
   font-size: var(--text-sm);
 }
+
+/* ---------- review: one highlight at a time ---------- */
+
+.review {
+  max-width: 40rem;
+  margin: 0 auto;
+}
+
+.review-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-4);
+  margin-bottom: var(--space-4);
+}
+
+.review-title {
+  margin: 0;
+  font-size: var(--text-md);
+  font-weight: 600;
+  color: var(--ink-soft);
+}
+
+/* Where you are in today's deck. Dots, never a count. */
+.review-dots {
+  display: flex;
+  gap: 0.45rem;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.review-dots li {
+  width: 0.65rem;
+  height: 0.65rem;
+  border-radius: 50%;
+  border: 1.5px solid var(--field-border);
+  background: transparent;
+  transition: background 160ms ease, border-color 160ms ease, transform 160ms ease;
+}
+
+.review-dots li.done {
+  background: var(--ink1);
+  border-color: var(--ink1);
+}
+
+.review-dots li.now {
+  border-color: var(--ink1);
+  transform: scale(1.2);
+}
+
+/* The card is a printed page, like the lead note on Today. */
+.review-card {
+  position: relative;
+  background: var(--paper);
+  border-top: 3px solid var(--ink1);
+  padding: 1.75rem 1.75rem 1.4rem;
+  animation: review-in 200ms ease-out;
+}
+
+.review-card::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: var(--grain);
+  opacity: 0.22;
+  pointer-events: none;
+}
+
+.review-card > * {
+  position: relative;
+  z-index: 1;
+}
+
+@keyframes review-in {
+  from {
+    opacity: 0;
+    transform: translateY(8px);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+.review-text {
+  margin: 0;
+  font-family: var(--note);
+  font-size: clamp(1.25rem, 3.4vw, 1.7rem);
+  line-height: 1.5;
+  color: var(--ink);
+  text-wrap: pretty;
+}
+
+.review-source {
+  margin: 1.1rem 0 0;
+  font-size: var(--text-sm);
+  color: var(--ink-soft);
+}
+
+.review-source a {
+  color: var(--ink1-text);
+}
+
+.review-source.asks {
+  margin: 0.1rem 0 0.8rem;
+  font-family: var(--note);
+  font-size: var(--text-xl);
+  color: var(--ink);
+}
+
+.review-ask {
+  margin: 0 0 1rem;
+}
+
+.review-actions {
+  margin-top: var(--space-4);
+  display: grid;
+  gap: var(--space-3);
+}
+
+.review-main {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: var(--space-2);
+}
+
+.review-btn {
+  min-height: 3.25rem;
+  display: grid;
+  place-items: center;
+  gap: 0.1rem;
+  padding: 0.4rem 0.5rem;
+  font-size: var(--text-sm);
+  transition: transform 90ms ease, background 120ms ease, border-color 120ms ease;
+}
+
+.review-btn:active {
+  transform: scale(0.97);
+  background: var(--ink1-tint);
+  border-color: var(--ink1);
+}
+
+.review-btn kbd {
+  font-family: var(--mono);
+  font-size: var(--text-xs);
+  color: var(--ink-soft);
+}
+
+/* Shortcuts are for a keyboard; a phone has none. */
+@media (hover: none) {
+  .review-btn kbd {
+    display: none;
+  }
+}
+
+.review-side {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.2rem 1.25rem;
+  justify-content: center;
+}
+
+.review-side button.quiet {
+  min-height: var(--tap);
+}
+
+.review-done,
+.review-empty {
+  padding: 2rem 1.5rem;
+  background: var(--paper);
+  border-top: 3px solid var(--ink3);
+}
+
+.review-done h2,
+.review-empty h2 {
+  margin: 0 0 0.5rem;
+  font-size: var(--text-xl);
+}
+
+.review-done p,
+.review-empty p {
+  margin: 0 0 0.9rem;
+  color: var(--ink-soft);
+}
+
+.tag-chip.pick {
+  padding: 0.4rem 0.9rem;
+  min-height: var(--tap);
+}

@@ -26,6 +26,7 @@ import { Icon } from './components/Icon';
 import { MappingSuggestions } from './components/MappingSuggestions';
 import { Connect } from './views/Connect';
 import { Learn } from './views/Learn';
+import { Review } from './views/Review';
 import { Settings } from './views/Settings';
 import { Today } from './views/Today';
 import { readSkipped, saveSkipped } from './suggestionSkipped';
@@ -219,6 +220,10 @@ export function App() {
 
   // The sheet and the study sets page sit under one of the two destinations.
   const section: View = view === 'coming' ? 'today' : view === 'learn' ? 'settings' : view;
+  // Review is a destination only once it has been turned on.
+  const nav = data?.manager.current.config.review.enabled
+    ? [{ view: 'review' as const, label: 'Review' }, ...NAV]
+    : NAV;
 
   return (
     <div class="app">
@@ -228,7 +233,7 @@ export function App() {
           Yesteryear
         </a>
         <nav class="mainnav" aria-label="Main">
-          {NAV.map((item) => (
+          {nav.map((item) => (
             <a
               key={item.view}
               href={HASH_FOR[item.view]}
@@ -302,6 +307,8 @@ export function App() {
             ) : (
               <Today data={data} comingOpen={view === 'coming'} />
             )
+          ) : view === 'review' ? (
+            <Review data={data} />
           ) : view === 'learn' ? (
             <Learn data={data} />
           ) : (

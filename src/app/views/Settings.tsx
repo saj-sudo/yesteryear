@@ -295,6 +295,60 @@ export function Settings({
         })}
       </SettingsSection>
 
+      <SettingsSection title="Daily review">
+        <p class="fineprint">
+          A short deck of highlights, one card at a time. It reads the paragraphs under one heading
+          on notes that carry one tag.
+        </p>
+        <label class={`tag-chip${config.review.enabled ? ' on' : ''}`}>
+          <input
+            type="checkbox"
+            checked={config.review.enabled}
+            onChange={(e) => update((d) => (d.review.enabled = (e.target as HTMLInputElement).checked))}
+          />
+          Turn on the daily review
+        </label>
+        <div class="field-row">
+          <label class="field">
+            <span>Highlights tag</span>
+            <select
+              value={config.review.tag ?? ''}
+              onChange={(e) =>
+                update((d) => (d.review.tag = (e.target as HTMLSelectElement).value || null))
+              }
+            >
+              <option value="">None</option>
+              {tags.map((tag) => (
+                <option key={tag.id} value={tag.name}>
+                  {tag.name}
+                </option>
+              ))}
+            </select>
+          </label>
+          <label class="field">
+            <span>Highlights heading</span>
+            <input
+              type="text"
+              value={config.review.section}
+              onChange={(e) => update((d) => (d.review.section = (e.target as HTMLInputElement).value))}
+            />
+            <small>Only paragraphs under this heading count.</small>
+          </label>
+          <label class="field">
+            <span>Cards a day</span>
+            <input
+              type="number"
+              min={1}
+              max={20}
+              value={config.review.deckSize}
+              onChange={(e) =>
+                update((d) => (d.review.deckSize = Number((e.target as HTMLInputElement).value)))
+              }
+            />
+          </label>
+        </div>
+      </SettingsSection>
+
       <SettingsSection title="Granularity">
         <div class="field-row">
           <label class="field">
