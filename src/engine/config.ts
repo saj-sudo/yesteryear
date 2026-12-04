@@ -67,6 +67,17 @@ export function defaultConfig(): YesteryearConfig {
         recallFirst: false,
       },
     },
+    review: {
+      enabled: false,
+      tag: null,
+      section: 'Key Highlights',
+      deckSize: 5,
+      perSourceCap: 2,
+      againDays: 3,
+      weekDays: 7,
+      monthDays: 30,
+      favoriteDays: 14,
+    },
   };
 }
 
@@ -147,6 +158,7 @@ export function normalizeConfig(input: unknown): YesteryearConfig {
   const surfaces = record(raw['surfaces']);
   const dailyNote = record(surfaces['dailyNote']);
   const browser = record(surfaces['browser']);
+  const review = record(raw['review']);
 
   const granularityMode = granularity['mode'];
   const groupBy = rotation['groupBy'];
@@ -232,6 +244,17 @@ export function normalizeConfig(input: unknown): YesteryearConfig {
         defaultView: str(browser['defaultView'], d.surfaces.browser.defaultView),
         recallFirst: bool(browser['recallFirst'], d.surfaces.browser.recallFirst),
       },
+    },
+    review: {
+      enabled: bool(review['enabled'], d.review.enabled),
+      tag: strOrNull(review['tag']),
+      section: str(review['section'], d.review.section),
+      deckSize: clamp(Math.round(num(review['deckSize'], d.review.deckSize)), 1, 20),
+      perSourceCap: clamp(Math.round(num(review['perSourceCap'], d.review.perSourceCap)), 1, 20),
+      againDays: clamp(Math.round(num(review['againDays'], d.review.againDays)), 1, 365),
+      weekDays: clamp(Math.round(num(review['weekDays'], d.review.weekDays)), 1, 365),
+      monthDays: clamp(Math.round(num(review['monthDays'], d.review.monthDays)), 1, 730),
+      favoriteDays: clamp(Math.round(num(review['favoriteDays'], d.review.favoriteDays)), 1, 365),
     },
   };
 }

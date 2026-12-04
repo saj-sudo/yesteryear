@@ -56,6 +56,8 @@ export interface SimpleBlock {
    */
   type: string;
   text: string;
+  /** Text of the nearest heading above the block, when there is one. */
+  section?: string;
 }
 
 export interface FullObject {

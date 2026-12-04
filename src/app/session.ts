@@ -137,6 +137,7 @@ export function createSession(): Session | null {
             targetDateProperty: 'Summit Day',
           },
           surfaces: { dailyNote: { enabled: true } },
+          review: { enabled: true, tag: 'quotable' },
         }),
         new Date().toISOString(),
       );

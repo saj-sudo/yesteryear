@@ -18,6 +18,44 @@ import type { FixtureSpace, FixtureObject } from './types';
 const date = (start: string): PropertyValue => ({ type: 'date', start, end: null });
 const label = (...names: string[]): PropertyValue => ({ type: 'label', names });
 
+/**
+ * Made-up reading notes for the daily review. Each is laid out like a
+ * saved source: a "why I saved this" part that must not count, then the
+ * highlights under their own heading.
+ */
+const READING_LOG: { id: string; title: string; why: string; highlights: string[] }[] = [
+  {
+    id: 'rl-lantern',
+    title: 'The Lantern Keeper\'s Almanac',
+    why: 'Saved for the chapter on weather that arrives before the forecast does.',
+    highlights: [
+      'A barometer does not predict the storm. It tells you the air has already changed its mind.',
+      'Most people who get lost were not lost for long. They got lost slowly, one confident turn at a time.',
+      'Write the plan down before you leave. The version you remember at dusk is always kinder than the one you made.',
+      'Carry less than you think you need, but never less than you can repair.',
+    ],
+  },
+  {
+    id: 'rl-quiet',
+    title: 'A Short History of Quiet Valleys',
+    why: 'Background reading for the Larkspur survey.',
+    highlights: [
+      'Silence on a mountain is rarely empty. It is usually water, a long way off.',
+      'Every old map is an argument about what mattered to the person who drew it.',
+      'The valley was settled by people who were tired, not people who were brave.',
+    ],
+  },
+  {
+    id: 'rl-ropes',
+    title: 'Knots for Cold Hands',
+    why: 'A reference to keep close.',
+    highlights: [
+      'If a knot cannot be tied with gloves on, it is a knot for the kitchen table, not the cliff.',
+      'Practice the boring knot until it is boring. That is when it becomes safe.',
+    ],
+  },
+];
+
 const FIELD_NOTE_BODIES: { title: string; blocks: [string, string][] }[] = [
   {
     title: 'East switchbacks',
@@ -250,6 +288,12 @@ export function buildStrangersSpace(today: LocalDate): FixtureSpace {
       ],
     },
     {
+      id: 'st-readinglog',
+      title: 'Reading Log',
+      pluralName: 'Reading Logs',
+      properties: [],
+    },
+    {
       id: 'st-fieldnote',
       title: 'Field Note',
       pluralName: 'Field Notes',
@@ -262,6 +306,7 @@ export function buildStrangersSpace(today: LocalDate): FixtureSpace {
     { id: 't-keeper', name: 'keeper' },
     { id: 't-thread', name: 'thread' },
     { id: 't-ember', name: 'ember' },
+    { id: 't-quotable', name: 'quotable' },
   ];
 
   /* ---- objects with dates placed relative to today ---- */
@@ -352,6 +397,25 @@ export function buildStrangersSpace(today: LocalDate): FixtureSpace {
     );
   });
 
+  // Reading log: boilerplate under one heading, highlights under another.
+  READING_LOG.forEach((entry) => {
+    const blocks: FullObject['blocks'] = [
+      { id: `${entry.id}-h1`, type: 'TextBlock', text: 'Why I Saved This' },
+      { id: `${entry.id}-why`, type: 'TextBlock', text: entry.why, section: 'Why I Saved This' },
+      { id: `${entry.id}-h2`, type: 'TextBlock', text: 'Key Highlights' },
+      ...entry.highlights.map((text, j) => ({
+        id: `${entry.id}-hl${j + 1}`,
+        type: 'TextBlock',
+        text,
+        section: 'Key Highlights',
+      })),
+    ];
+    obj(
+      { id: entry.id, structureId: 'st-readinglog', title: entry.title, properties: {}, blocks },
+      blocks.map((b) => b.text).join('\n\n'),
+    );
+  });
+
   /* ---- tag assignments ---- */
   const fieldNoteIds = objects
     .filter((o) => o.structureId === 'st-fieldnote')
@@ -361,6 +425,7 @@ export function buildStrangersSpace(today: LocalDate): FixtureSpace {
     't-keeper': fieldNoteIds.filter((_, i) => i % 3 === 0).concat(['x-tern', 'x-larkspur']),
     't-thread': fieldNoteIds.filter((_, i) => i % 2 === 1),
     't-ember': [fieldNoteIds[1]!, 'c-cordelia'],
+    't-quotable': READING_LOG.map((entry) => entry.id),
   };
 
   /* ---- daily notes: guarantee lookbacks and on-this-day years ---- */

@@ -109,6 +109,28 @@ export interface SurfacesConfig {
   };
 }
 
+/**
+ * The daily review: a short deck of highlights, one card at a time. The
+ * highlights live as paragraphs under one heading on notes carrying one
+ * tag, and both names are the user's own. There is no default tag, so the
+ * review stays idle until one is picked.
+ */
+export interface ReviewConfig {
+  enabled: boolean;
+  /** Tag whose notes feed the review. Null until the user picks one. */
+  tag: string | null;
+  /** Only paragraphs under this heading count as highlights. */
+  section: string;
+  deckSize: number;
+  /** Most cards one note can put in a single deck. */
+  perSourceCap: number;
+  /** Days until a card returns, by answer. */
+  againDays: number;
+  weekDays: number;
+  monthDays: number;
+  favoriteDays: number;
+}
+
 export interface YesteryearConfig {
   version: 1;
   spaceId: string | null;
@@ -125,6 +147,7 @@ export interface YesteryearConfig {
   granularity: GranularityConfig;
   rotation: RotationConfig;
   surfaces: SurfacesConfig;
+  review: ReviewConfig;
 }
 
 /* ------------------------------------------------------------------ */
@@ -176,6 +199,23 @@ export interface LearnItemState {
 
 export type ItemState = RecallItemState | LearnItemState;
 
+export type ReviewAnswer = 'again' | 'week' | 'month' | 'favorite' | 'retire';
+
+/**
+ * One highlight in the review. Kept apart from `items` so Recall and
+ * Learn never see it, and absent from a document written before the
+ * review existed.
+ */
+export interface ReviewItemState {
+  lastSeen: LocalDate | null;
+  /** Back in the pool on or after this day. Null means never answered. */
+  nextDue: LocalDate | null;
+  seenCount: number;
+  last: ReviewAnswer | null;
+  favorite: boolean;
+  retired: boolean;
+}
+
 export interface YesteryearState {
   version: 1;
   /** ISO timestamp of the last write; drives the concurrency guard (§10.3). */
@@ -189,6 +229,8 @@ export interface YesteryearState {
    * without trusting line order (§8.6).
    */
   lastRunItems: { key: ItemKey; title: string; learn: boolean }[];
+  /** Daily review history, by block key. Optional: older documents lack it. */
+  review?: Record<ItemKey, ReviewItemState>;
 }
 
 /* ------------------------------------------------------------------ */

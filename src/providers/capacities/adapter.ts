@@ -207,6 +207,15 @@ function simplifyProperties(
   return out;
 }
 
+/**
+ * A text block is a heading when its hierarchy key names one. The API
+ * documents the key only as a string ("Base" for body text), so this
+ * matches the obvious spellings and nothing else.
+ */
+function isHeading(key: string | undefined): boolean {
+  return key !== undefined && /head|title|^h[1-6]$/i.test(key);
+}
+
 function tokensToText(tokens: ApiToken[]): string {
   return tokens.map((t) => t.text).join('');
 }
@@ -219,15 +228,21 @@ function tokensToText(tokens: ApiToken[]): string {
  */
 export function flattenBlocks(blocks: Record<string, ApiBlock[]>): SimpleBlock[] {
   const out: SimpleBlock[] = [];
+  // The heading the walk is currently under. Blocks are visited in
+  // document order, so it is always the nearest one above.
+  let section: string | undefined;
   const visit = (block: ApiBlock): void => {
     switch (block.type) {
       case 'TextBlock': {
         const text = tokensToText(block.tokens).trim();
+        const heading = isHeading(block.hierarchy?.key);
+        if (heading && text.length > 0) section = text;
         if (text.length > 0) {
           out.push({
             id: block.id,
             type: block.quote ? 'QuoteBlock' : 'TextBlock',
             text,
+            ...(section !== undefined && !heading ? { section } : {}),
           });
         }
         for (const child of block.blocks) visit(child);
@@ -240,10 +255,14 @@ export function flattenBlocks(blocks: Record<string, ApiBlock[]>): SimpleBlock[]
         for (const column of block.columns) for (const child of column) visit(child);
         break;
       case 'CodeBlock':
-        if (block.text.trim()) out.push({ id: block.id, type: 'CodeBlock', text: block.text });
+        if (block.text.trim()) {
+          out.push({ id: block.id, type: 'CodeBlock', text: block.text, ...(section ? { section } : {}) });
+        }
         break;
       case 'MathBlock':
-        if (block.text.trim()) out.push({ id: block.id, type: 'MathBlock', text: block.text });
+        if (block.text.trim()) {
+          out.push({ id: block.id, type: 'MathBlock', text: block.text, ...(section ? { section } : {}) });
+        }
         break;
       default:
         break; // entity embeds, dividers, media: not resurfaceable text

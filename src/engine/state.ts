@@ -4,6 +4,8 @@ import type {
   ItemKey,
   ItemState,
   LearnResponse,
+  ReviewAnswer,
+  ReviewItemState,
   YesteryearConfig,
   YesteryearState,
 } from './types';
@@ -159,11 +161,14 @@ export function normalizeDoc(input: unknown, nowIso: string): PersistedDoc {
     }
   }
 
+  const review = reviewStateOf(stateRaw['review']);
+
   return {
     version: 1,
     config,
     state: {
       version: 1,
+      ...(Object.keys(review).length > 0 ? { review } : {}),
       updatedAt:
         typeof stateRaw['updatedAt'] === 'string' ? stateRaw['updatedAt'] : nowIso,
       items,
@@ -183,6 +188,10 @@ export function pruneMissing(
   for (const key of Object.keys(state.items)) {
     const parsed = parseKey(key);
     if (!parsed || !objectExists(parsed.objectId)) delete state.items[key];
+  }
+  for (const key of Object.keys(state.review ?? {})) {
+    const parsed = parseKey(key);
+    if (!parsed || !objectExists(parsed.objectId)) delete state.review?.[key];
   }
 }
 
@@ -295,6 +304,28 @@ export class StateManager {
         'The latest remote copy has been kept.',
     );
   }
+}
+
+const REVIEW_ANSWERS: readonly ReviewAnswer[] = ['again', 'week', 'month', 'favorite', 'retire'];
+
+/** Stored review history; entries that do not parse are dropped. */
+function reviewStateOf(value: unknown): Record<ItemKey, ReviewItemState> {
+  const out: Record<ItemKey, ReviewItemState> = {};
+  if (typeof value !== 'object' || value === null) return out;
+  for (const [key, entry] of Object.entries(value as Record<string, unknown>)) {
+    if (!parseKey(key) || typeof entry !== 'object' || entry === null) continue;
+    const v = entry as Record<string, unknown>;
+    const last = REVIEW_ANSWERS.find((a) => a === v['last']) ?? null;
+    out[key] = {
+      lastSeen: typeof v['lastSeen'] === 'string' ? v['lastSeen'] : null,
+      nextDue: typeof v['nextDue'] === 'string' ? v['nextDue'] : null,
+      seenCount: typeof v['seenCount'] === 'number' ? v['seenCount'] : 0,
+      last,
+      favorite: v['favorite'] === true,
+      retired: v['retired'] === true,
+    };
+  }
+  return out;
 }
 
 /** Study set ids saved on a Learn item; anything else is ignored. */
